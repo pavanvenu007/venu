@@ -1,1 +1,348 @@
+program 1
 
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread("nezuko.jpg")
+
+if img is None:
+    print("Image not found")
+    exit()
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+resized = cv2.resize(img, (300, 300))
+bw = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)[1]
+
+b, g, r = cv2.split(img)
+
+rgb = cv2.merge([r, g, b])
+
+data = np.array([[0, 50, 100, 150],
+                 [200, 255, 100, 50],
+                 [50, 150, 200, 255],
+                 [255, 100, 50, 0]], dtype=np.uint8)
+
+cv2.imwrite("data_image.png", data)
+
+profile = gray[gray.shape[0] // 2, :]
+
+titles = [
+    "Original Image",
+    "Resized Image",
+    "Gray-scale Image",
+    "Black and White Image",
+    "Red Plane",
+    "Green Plane",
+    "Blue Plane",
+    "Reconstructed RGB Image",
+    "2-D Data Image",
+    "Image Profile"
+]
+
+images = [
+    cv2.cvtColor(img, cv2.COLOR_BGR2RGB),cv2.cvtColor(resized, cv2.COLOR_BGR2RGB),gray,bw,
+    r,g,b,rgb,data,profile
+]
+
+plt.figure(figsize=(14, 10))
+
+for i in range(len(images)):
+    plt.subplot(3, 4, i + 1)
+
+    if i == 9:
+        plt.plot(profile)
+    elif i == 4 or i == 5 or i == 6:
+        plt.imshow(images[i], cmap="gray", vmin=0, vmax=255)
+    elif i == 2 or i == 3 or i == 8:
+        plt.imshow(images[i], cmap="gray", vmin=0, vmax=255)
+    else:
+        plt.imshow(images[i])
+
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 2
+
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
+
+path = input("Enter image path: ")
+img = cv2.imread(path)
+
+if img is None:
+    print("Image not found!")
+    exit()
+
+negative = 255 - img
+cv2.imshow("Negative Image", negative)
+
+flip = cv2.flip(img, 1)
+cv2.imshow("Flipped Image", flip)
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+_, threshold = cv2.threshold(
+    gray, 127, 255, cv2.THRESH_BINARY
+)
+cv2.imshow("Thresholded Image", threshold)
+
+r_min, r_max = np.min(gray), np.max(gray)
+
+contrast = ((gray - r_min) / (r_max - r_min) * 255).astype(np.uint8)
+cv2.imshow("Contrast Stretched Image", contrast)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 3
+
+import cv2
+import numpy as np
+
+path1 = input("Enter first image path: ")
+path2 = input("Enter second image path: ")
+
+img1 = cv2.imread(path1)
+img2 = cv2.imread(path2)
+
+if img1 is None or img2 is None:
+    print("Image not found!")
+    exit()
+
+img2 = cv2.resize(img2, (img1.shape[1], img1.shape[0]))
+
+cv2.imshow("First Image", img1)
+cv2.imshow("Second Image", img2)
+
+addition = cv2.add(img1, img2)
+cv2.imshow("Addition of Two Images", addition)
+
+subtraction = cv2.subtract(img1, img2)
+cv2.imshow("Subtraction of Two Images", subtraction)
+
+mean_value = np.mean(img1)
+print("Mean value of first image:", mean_value)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
+print("Image arithmetic operations completed successfully.")
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 4
+
+import cv2
+import matplotlib.pyplot as plt
+
+img1 = cv2.imread("nezuko.jpg", cv2.IMREAD_GRAYSCALE)
+img2 = cv2.imread("zenitsu.jpg", cv2.IMREAD_GRAYSCALE)
+
+if img1 is None or img2 is None:
+    print("Image not found")
+    exit()
+
+img2 = cv2.resize(img2, (img1.shape[1], img1.shape[0]))
+
+_, img1 = cv2.threshold(img1, 127, 255, cv2.THRESH_BINARY)
+_, img2 = cv2.threshold(img2, 127, 255, cv2.THRESH_BINARY)
+
+and_img = cv2.bitwise_and(img1, img2)
+
+or_img = cv2.bitwise_or(img1, img2)
+intersection = cv2.bitwise_and(img1, img2)
+not_img = cv2.bitwise_not(img1)
+
+titles = ["Image 1", "Image 2", "AND", "OR", "Intersection", "NOT"]
+images = [img1, img2, and_img, or_img, intersection, not_img]
+
+for i in range(6):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(images[i], cmap="gray", vmin=0, vmax=255)
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 5
+
+import cv2
+import numpy as np
+
+img = cv2.imread("nezuko.jpg")
+if img is None:
+    print("Error: image.jpg not found!")
+    exit()
+
+height, width = img.shape[:2]
+tx, ty = 100, 50
+
+translation_matrix = np.float32([[1, 0, tx], [0, 1, ty]])
+translated = cv2.warpAffine(img, translation_matrix, (width, height))
+
+scaled = cv2.resize(img, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_LINEAR)
+
+center = (width // 2, height // 2)
+rotation_matrix = cv2.getRotationMatrix2D(center, 45, 1.0)
+rotated = cv2.warpAffine(img, rotation_matrix, (width, height))
+
+shrunk = cv2.resize(img, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+zoomed = cv2.resize(img, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_LINEAR)
+
+cv2.imshow("Original Image", img)
+cv2.imshow("Rotation", rotated)
+cv2.imshow("Shrinking", shrunk)
+cv2.imshow("Zooming", zoomed)
+cv2.imshow("Translation", translated)
+cv2.imshow("Scaling", scaled)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 6
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread("nezuko.jpg")
+
+if img is None:
+    print("Image not found!")
+    exit()
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+noisy = gray.copy()
+n = int(0.05 * gray.size)
+
+for i in range(n // 2):
+    x, y = np.random.randint(0, gray.shape[1]), np.random.randint(0, gray.shape[0])
+    noisy[y, x] = 255
+    x, y = np.random.randint(0, gray.shape[1]), np.random.randint(0, gray.shape[0])
+    noisy[y, x] = 0
+
+median = cv2.medianBlur(noisy, 5)
+
+gaussian = np.clip(gray + np.random.normal(0, 20, gray.shape), 0, 255).astype(np.uint8)
+filtered = cv2.GaussianBlur(gaussian, (5, 5), 0)
+
+images = [gray, noisy, median, gaussian, filtered]
+titles = ["Original", "Salt & Pepper", "Median Filter", "Gaussian Noise", "Gaussian Filter"]
+
+for i in range(5):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 7
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread("nezuko.jpg", 0)
+
+low_pass = cv2.blur(img, (5, 5))
+
+kernel = np.array([
+    [-1, -1, -1],
+    [-1, 8, -1],
+    [-1, -1, -1]
+])
+
+high_pass = cv2.filter2D(img, -1, kernel)
+
+images = [img, low_pass, high_pass]
+titles = ["Original", "Low-Pass Filter", "High-Pass Filter"]
+
+for i in range(3):
+    plt.subplot(1, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 8
+
+import cv2
+import matplotlib.pyplot as plt
+
+img = cv2.imread("nezuko.jpg", 0)
+
+if img is None:
+    print("Image not found!")
+    exit()
+
+sx = cv2.convertScaleAbs(cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3))
+sy = cv2.convertScaleAbs(cv2.Sobel(img, cv2.CV_64F, 0, 1, ksize=3))
+lap = cv2.convertScaleAbs(cv2.Laplacian(img, cv2.CV_64F))
+canny = cv2.Canny(img, 100, 200)
+
+images = [img, sx, sy, lap, canny]
+titles = ["Original", "Sobel X", "Sobel Y", "Laplacian", "Canny"]
+
+for i in range(5):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+————————————————————————————————————————————————————————————————————————————————————————————————————————————
+
+program 9
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread("nezuko.jpg", 0)
+
+if img is None:
+    print("Image not found!")
+    exit()
+
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)
+kernel = np.ones((5, 5), np.uint8)
+erosion = cv2.erode(binary, kernel, iterations=1)
+
+dilation = cv2.dilate(binary, kernel, iterations=1)
+
+images = [binary, erosion, dilation]
+titles = ["Binary Image", "Erosion", "Dilation"]
+
+for i in range(3):
+    plt.subplot(1, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
